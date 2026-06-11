@@ -114,37 +114,7 @@
       border: 1px solid var(--border-color);
     }
 
-    .header-presets {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      max-width: 60%;
-      padding: 4px 0;
-    }
 
-    .preset-btn {
-      background-color: var(--bg-control);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-      font-family: var(--font-outfit);
-    }
-
-    .preset-btn:hover {
-      border-color: var(--accent-cyan);
-      background-color: rgba(0, 240, 255, 0.08);
-      transform: translateY(-1px);
-    }
-
-    .preset-btn:active {
-      transform: translateY(0);
-    }
 
     /* Main Container Layout */
     .app-container {
@@ -875,9 +845,7 @@
       <span>v1.0.0</span>
     </div>
     
-    <div class="header-presets" id="presets-panel">
-      <!-- Generated in JS -->
-    </div>
+
   </header>
 
   <!-- Main Container -->
@@ -895,6 +863,16 @@
             <div class="upload-text">Drag & Drop Image Here</div>
             <div class="upload-subtext">Supports PNG, JPG, WEBP, TGA</div>
             <input type="file" id="file-input" accept="image/*,.tga" style="display: none;">
+          </div>
+        </div>
+
+        <!-- Presets Selection Section -->
+        <div class="sidebar-section">
+          <div class="section-title">Quick Presets</div>
+          <div class="option-row">
+            <select id="control-preset">
+              <option value="" disabled selected>Select a preset...</option>
+            </select>
           </div>
         </div>
 
@@ -1947,17 +1925,26 @@
       content.classList.toggle('collapsed');
     }
 
-    // Build Preset Buttons
+    // Build Preset Dropdown
     function buildPresetsUI() {
-      const container = document.getElementById('presets-panel');
-      container.innerHTML = '';
+      const select = document.getElementById('control-preset');
+      if (!select) return;
+      
+      select.innerHTML = '<option value="" disabled selected>Select a preset...</option>';
       
       Object.keys(PRESETS).forEach(name => {
-        const btn = document.createElement('button');
-        btn.className = 'preset-btn';
-        btn.textContent = name;
-        btn.addEventListener('click', () => applyPreset(name));
-        container.appendChild(btn);
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        select.appendChild(opt);
+      });
+      
+      select.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val) {
+          applyPreset(val);
+          select.value = '';
+        }
       });
     }
 
